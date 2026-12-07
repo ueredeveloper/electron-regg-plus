@@ -172,6 +172,15 @@ const InterferenceDetails = (() => {
   async function fill(r) {
     if (!_mounted) return
 
+    // antes de qualquer await, para nunca salvar as linhas da interferência anterior
+    const fin = new FinalidadeModel().sortPurposes(r.finalidades || [])
+    const dem = r.demandas    || []
+
+    _buildFinTable('Req',  fin.filter(f => f.tipoFinalidade?.id === 1))
+    _buildFinTable('Auth', fin.filter(f => f.tipoFinalidade?.id === 2))
+    _buildDemTable('Req',  dem.filter(d => d.tipoFinalidade?.id === 1))
+    _buildDemTable('Auth', dem.filter(d => d.tipoFinalidade?.id === 2))
+
     _setSelectValue('idTipoPoco', r.tipoPoco)
     _el('idCaebs').value = r.caesb != null ? String(r.caesb) : ''
 
@@ -182,14 +191,6 @@ const InterferenceDetails = (() => {
     _el('idNivelEstatico').value   = r.nivelEstatico    ?? ''
     _el('idNivelDinamico').value   = r.nivelDinamico    ?? ''
     _el('idProfundidade').value    = r.profundidade     ?? ''
-
-    const fin = r.finalidades || []
-    const dem = r.demandas    || []
-
-    _buildFinTable('Req',  fin.filter(f => f.tipoFinalidade?.id === 1))
-    _buildFinTable('Auth', fin.filter(f => f.tipoFinalidade?.id === 2))
-    _buildDemTable('Req',  dem.filter(d => d.tipoFinalidade?.id === 1))
-    _buildDemTable('Auth', dem.filter(d => d.tipoFinalidade?.id === 2))
 
     _switchTab('requeridas')
   }
@@ -506,16 +507,20 @@ const InterferenceDetails = (() => {
 
   /**
    * @description Copia todas as finalidades e demandas da aba Requeridas para a aba Autorizadas,
-   * sobrescrevendo os dados existentes. Muda para a aba Autorizadas após copiar.
+   * sobrescrevendo os dados existentes. Demandas requeridas vazias ou zeradas não são copiadas.
+   * Muda para a aba Autorizadas após copiar.
    */
   function _copyReqToAuth() {
     const reqBody  = _el('idFinReqBody')
     const authBody = _el('idFinAuthBody')
+    // reaproveita os ids das linhas autorizadas, para atualizar em vez de duplicar
+    const authIds = Array.from(authBody.querySelectorAll('tr'), tr => tr.dataset.finalidadeId).filter(Boolean)
     authBody.innerHTML = ''
     reqBody.querySelectorAll('tr').forEach(tr => {
       const inputs = tr.querySelectorAll('input')
       if (!inputs.length) return
       _addFinRow('Auth', {
+        id:            authIds.shift(),
         finalidade:    inputs[0].value,
         subfinalidade: inputs[1].value,
         quantidade:    parseFloat(inputs[2].value) || undefined,
@@ -527,8 +532,10 @@ const InterferenceDetails = (() => {
 
     const reqTable  = _el('idDemReqTable')
     const authTable = _el('idDemAuthTable')
-    if (reqTable && authTable) {
-      reqTable.querySelectorAll('input.id-dem-cell').forEach(inp => {
+    const reqCells  = Array.from(reqTable?.querySelectorAll('input.id-dem-cell') ?? [])
+    // demandas requeridas vazias ou zeradas não podem apagar as autorizadas
+    if (authTable && reqCells.some(inp => parseFloat(inp.value) > 0)) {
+      reqCells.forEach(inp => {
         const authInp = authTable.querySelector(
           `[data-mes="${inp.dataset.mes}"][data-field="${inp.dataset.field}"]`
         )
@@ -678,8 +685,8 @@ const InterferenceDetails = (() => {
     return {
       tipoPoco:        _numOrNull(_el('idTipoPoco').value),
       caesb:           _boolOrNull(_el('idCaebs').value),
-      sistema:         _el('idSistema').selectedOptions[0]?.text        ?? null,
-      subsistema:      _el('idSubsistema').selectedOptions[0]?.text     ?? null,
+      sistema:         _selectedTextOrNull('idSistema'),
+      subsistema:      _selectedTextOrNull('idSubsistema'),
       codPlan:         _el('idCodSistema').value.trim()                 || null,
       vazaoSistema:    _numOrNull(_el('idVazaoSistema').value),
       vazaoOutorgavel: _numOrNull(_el('idVazaoOutorgavel').value),
@@ -745,6 +752,12 @@ const InterferenceDetails = (() => {
       }
     })
     return result
+  }
+
+  /** @description Texto da opção selecionada, ou null se for "Selecione...". */
+  function _selectedTextOrNull(id) {
+    const opt = _el(id).selectedOptions[0]
+    return opt?.value ? opt.text : null
   }
 
   function _numOrNull(v)  { const n = parseFloat(v); return isNaN(n) ? null : n }

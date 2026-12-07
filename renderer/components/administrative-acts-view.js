@@ -22,6 +22,7 @@ const AdministrativeActsView = (() => {
     { dir: 3, nome: 'Outorga de Direito de Uso',                             tipo: 'direito'   },
     { dir: 4, nome: 'Parecer de Outorga de Direito de Uso',                  tipo: 'direito'   },
     { dir: 5, nome: 'Registro de Uso Subterrâneo',                           tipo: 'registro'  },
+    { dir: 12, nome: 'Parecer de Registro de Uso',                            tipo: 'registro'  },
     { dir: 6, nome: 'Outorga Prévia - Poço Raso',                            tipo: 'previa'    },
     { dir: 7, nome: 'Outorga de Renovação',                                  tipo: 'renovacao'     },
     { dir: 8, nome: 'Parecer de Renovação de Outorga',                       tipo: 'renovacao'     },

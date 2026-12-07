@@ -11,7 +11,7 @@ const AvailabilityView = (() => {
   let _selectedUserId       = null
 
   let _chartInstance = null
-  let _logScale      = false
+  let _softScale     = false
   let _lastData      = null
   let _mapLayer      = null
   let _pointsLayer   = null
@@ -95,12 +95,12 @@ const AvailabilityView = (() => {
             <div class="aa-disp-chart-toolbar">
               <span class="aa-disp-chart-title">Análise de Disponibilidade</span>
               <label class="aa-disp-log-switch"
-                     title="Escala logarítmica facilita a comparação quando há grande diferença de magnitude entre os valores">
+                     title="Escala suave (raiz cúbica): destaca os valores pequenos sem quase igualar as barras">
                 <input type="checkbox" id="aaDispLogToggle">
                 <span class="aa-disp-log-track">
                   <span class="aa-disp-log-thumb"></span>
                 </span>
-                <span class="aa-disp-log-text">Escala Log</span>
+                <span class="aa-disp-log-text">Escala Suave</span>
               </label>
             </div>
             <div id="aaDispChart" class="aa-disp-chart"></div>
@@ -153,7 +153,7 @@ const AvailabilityView = (() => {
     })
 
     _el('aaDispLogToggle').addEventListener('change', e => {
-      _logScale = e.target.checked
+      _softScale = e.target.checked
       if (_lastData) {
         const withPoint = _el('aaDispWithPoint').checked
         const analyse   = withPoint ? _lastData.analyseWith : _lastData.analyseWithout
@@ -316,14 +316,17 @@ const AvailabilityView = (() => {
     if (typeof echarts === 'undefined') { el.textContent = 'ECharts não disponível.'; return }
     if (!_chartInstance) _chartInstance = echarts.init(el)
 
-    const axisType = _logScale ? 'log' : 'value'
+    // na escala suave, a altura é a raiz cúbica; eixo, rótulos e tooltip mostram o valor real
+    const raw     = [qEx, qOut, qDisp, qUser].map(v => Number(v) || 0)
+    const heights = _softScale ? raw.map(Math.cbrt) : raw
+    const colors  = ['#0ea5e9', '#f97316', '#22c55e', '#a855f7']
     _chartInstance.setOption({
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
         formatter: params => {
           const p = params[0]
-          return `${p.name}<br/>${Number(p.value).toLocaleString('pt-BR', { maximumFractionDigits: 4 })} m³/ano`
+          return `${p.name}<br/>${raw[p.dataIndex].toLocaleString('pt-BR', { maximumFractionDigits: 4 })} m³/ano`
         }
       },
       xAxis: {
@@ -332,24 +335,18 @@ const AvailabilityView = (() => {
         axisLabel: { fontSize: 11 }
       },
       yAxis: {
-        type: axisType,
+        type: 'value',
         name: 'm³/ano',
         nameTextStyle: { fontSize: 11 },
-        min: _logScale ? 1 : undefined,
-        axisLabel: { formatter: v => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) }
+        axisLabel: { formatter: v => (_softScale ? v ** 3 : v).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) }
       },
       series: [{
         type: 'bar',
-        data: [
-          { value: qEx,   itemStyle: { color: '#0ea5e9' } },
-          { value: qOut,  itemStyle: { color: '#f97316' } },
-          { value: qDisp, itemStyle: { color: '#22c55e' } },
-          { value: qUser, itemStyle: { color: '#a855f7' } }
-        ],
+        data: heights.map((value, i) => ({ value, itemStyle: { color: colors[i] } })),
         label: {
           show: true,
           position: 'top',
-          formatter: p => Number(p.value).toLocaleString('pt-BR', { maximumFractionDigits: 0 }),
+          formatter: p => raw[p.dataIndex].toLocaleString('pt-BR', { maximumFractionDigits: 0 }),
           fontSize: 10
         }
       }],

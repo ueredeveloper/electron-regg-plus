@@ -467,10 +467,18 @@ const InterferenceView = (() => {
       form.reset()
       InterferenceDetails.hide()
       btn.textContent = 'Salvar'
-      InterferenceList.prependRow({ id: savedId, ...rowSnapshot })
+      InterferenceList.prependRow({
+        ...rowSnapshot,
+        id:          savedId,
+        // usa as listas devolvidas pela API, que já trazem os ids gerados
+        finalidades: saved?.finalidades ?? rowSnapshot.finalidades,
+        demandas:    saved?.demandas    ?? rowSnapshot.demandas
+      })
     } catch (err) {
       console.error('InterferenceView: erro ao salvar interferência', err)
-      window.showToast?.('Erro ao salvar interferência. Tente novamente.', 'error')
+      // o IPC do Electron acrescenta um prefixo técnico à mensagem original
+      const msg = err?.message?.match(/Erro ao salvar subterrânea:.*/)?.[0]
+      window.showToast?.(msg ?? 'Erro ao salvar interferência. Tente novamente.', 'error')
     } finally {
       btn.disabled = false
     }

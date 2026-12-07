@@ -48,7 +48,9 @@ class InterferenceService {
     })
     const data = await res.json().catch(() => null)
     writeJson(SAVE_OUT, { timestamp: new Date().toISOString(), status: res.status, body: data })
-    if (!res.ok) throw new Error(`save: HTTP ${res.status} ${res.statusText}`)
+    if (!res.ok || data?.status === 'erro') {
+      throw new Error(data?.mensagem ?? `save: HTTP ${res.status} ${res.statusText}`)
+    }
     return data
   }
 
@@ -64,8 +66,10 @@ class InterferenceService {
       body:    JSON.stringify(interference)
     })
     const data = await res.json().catch(() => null)
-    writeJson(UPDATE_OUT, { timestamp: new Date().toISOString(), status: res.status, body: data })
-    if (!res.ok) throw new Error(`update: HTTP ${res.status} ${res.statusText}`)
+    writeJson(UPDATE_OUT, { timestamp: new Date().toISOString(), status: res.status, enviado: interference, body: data })
+    if (!res.ok || data?.status === 'erro') {
+      throw new Error(data?.mensagem ?? `update: HTTP ${res.status} ${res.statusText}`)
+    }
     return data
   }
 

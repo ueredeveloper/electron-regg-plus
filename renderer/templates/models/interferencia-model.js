@@ -43,6 +43,6 @@ class InterferenciaModel {
 	
 	// Retorno string em minúsculo com o tipo de poço, se manual ou tubular.
 	getLimitType (interferencia) {
-		return interferencia?.tipoPoco?.id===3? "Limites Outorgados": "Limites Registrados";
+		return interferencia?.tipoPoco?.id===3? "Limites Outorgados": "Limites Autorizados";
 	}
 }

@@ -1,6 +1,6 @@
 {
   "name": "electron-regg",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Sistema de Registro e Outorga de Recursos Hídricos - Desktop",
   "author": "Fabrício José Barrozo",
   "main": "main.js",
@@ -23,7 +23,10 @@
       "!node_modules/electron/**",
       "!node_modules/electron-reload/**",
       "!node_modules/electron-builder/**",
-      "!services/json/**"
+      "!services/json/**",
+      "!**/.env*",
+      "!.claude/**",
+      "!to-do-list.md"
     ],
     "win": {
       "target": [

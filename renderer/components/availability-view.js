@@ -95,12 +95,12 @@ const AvailabilityView = (() => {
             <div class="aa-disp-chart-toolbar">
               <span class="aa-disp-chart-title">Análise de Disponibilidade</span>
               <label class="aa-disp-log-switch"
-                     title="Escala suave (raiz cúbica): destaca os valores pequenos sem quase igualar as barras">
+                     title="Log suave: destaca os valores pequenos sem quase igualar as barras">
                 <input type="checkbox" id="aaDispLogToggle">
                 <span class="aa-disp-log-track">
                   <span class="aa-disp-log-thumb"></span>
                 </span>
-                <span class="aa-disp-log-text">Escala Suave</span>
+                <span class="aa-disp-log-text">Log suave</span>
               </label>
             </div>
             <div id="aaDispChart" class="aa-disp-chart"></div>

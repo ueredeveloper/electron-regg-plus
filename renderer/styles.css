@@ -1849,6 +1849,24 @@ td:not(.doc-list-action-cell) { cursor: pointer; }
   border-bottom: none;
 }
 
+/* resultado da análise, igual ao do site (não afeta a lista de pontos) */
+.aa-disp-table-wrap > .aa-disp-table th,
+.aa-disp-table-wrap > .aa-disp-table td {
+  text-align: center;
+  color: #212121;
+}
+
+.aa-disp-table-wrap > .aa-disp-table th {
+  background: #f0f4ff;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.aa-disp-table-wrap > .aa-disp-table td {
+  background: #fff;
+}
+
 /* ── Disponibilidade: gráfico ── */
 .aa-disp-chart-section {
   display: flex;

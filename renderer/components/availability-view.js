@@ -81,9 +81,9 @@ const AvailabilityView = (() => {
                   <th>Sistema</th>
                   <th>Código</th>
                   <th>Q Explotável (m³/ano)</th>
-                  <th>N° Poços</th>
-                  <th>Q Total Outorgada (m³/ano)</th>
-                  <th>% UTILIZADA</th>
+                  <th>Nº Poços</th>
+                  <th>Q Outorgada (m³/ano)</th>
+                  <th>% Utilizada</th>
                   <th>Vol. Disponível (m³/ano)</th>
                 </tr>
               </thead>
@@ -294,7 +294,7 @@ const AvailabilityView = (() => {
                                      || info?.bacia_nome || '—'
     _el('aaDispUH').textContent   = info?.uh_nome || '—'
 
-    const fmt = n => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })
+    const fmt = n => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     _el('aaDispTableBody').innerHTML = `
       <tr>
         <td>${info?.sistema  || '—'}</td>
@@ -302,12 +302,39 @@ const AvailabilityView = (() => {
         <td>${fmt(analyse.q_ex)}</td>
         <td>${analyse.n_points}</td>
         <td>${fmt(analyse.q_outorgada)}</td>
-        <td>${analyse.pct_utilizada}</td>
+        <td>${fmt(analyse.pct_utilizada)} %</td>
         <td>${fmt(analyse.vol_disponivel)}</td>
       </tr>
     `
     _renderChart(analyse.q_ex, analyse.q_outorgada, analyse.vol_disponivel, userVol)
     _renderPointsList()
+  }
+
+  const _PT_SUFFIXES = [
+    { value: 1e9, symbol: 'bi'  },
+    { value: 1e6, symbol: 'mi'  },
+    { value: 1e3, symbol: 'mil' },
+    { value: 1,   symbol: ''    }
+  ]
+
+  function _ptSuffix(num) {
+    return _PT_SUFFIXES.find(s => Math.abs(num) >= s.value) ?? _PT_SUFFIXES.at(-1)
+  }
+
+  /** @description Valor da barra, igual ao do site: 39,994 mi m³/ano; 8,8 m³/ano. */
+  function _fmtBarValue(num) {
+    const { value, symbol } = _ptSuffix(num)
+    const divided = num / value
+    const text = symbol
+      ? (Math.trunc(divided * 1000) / 1000).toFixed(3).replace('.', ',').replace(/0+$/, '').replace(/,$/, '')
+      : divided.toFixed(1).replace('.', ',').replace(/,0$/, '')
+    return [text, symbol, 'm³/ano'].filter(Boolean).join(' ')
+  }
+
+  /** @description Valor do eixo, igual ao do site: 42,9 mi; 125 mil. */
+  function _fmtTick(num) {
+    const { value, symbol } = _ptSuffix(num)
+    return [(num / value).toFixed(1).replace('.', ',').replace(/,0$/, ''), symbol].filter(Boolean).join(' ')
   }
 
   function _renderChart(qEx, qOut, qDisp, qUser) {
@@ -319,7 +346,8 @@ const AvailabilityView = (() => {
     // na escala suave, a altura é a raiz cúbica; eixo, rótulos e tooltip mostram o valor real
     const raw     = [qEx, qOut, qDisp, qUser].map(v => Number(v) || 0)
     const heights = _softScale ? raw.map(Math.cbrt) : raw
-    const colors  = ['#0ea5e9', '#f97316', '#22c55e', '#a855f7']
+    const colors  = ['#0277bd', '#f57f17', '#2e7d32', '#6a1b9a']
+    const tallest = Math.max(...heights.map(Math.abs))
     _chartInstance.setOption({
       tooltip: {
         trigger: 'axis',
@@ -332,22 +360,32 @@ const AvailabilityView = (() => {
       xAxis: {
         type: 'category',
         data: ['Q Explotável', 'Q Outorgada', 'Q Disponível', 'Q Usuário'],
-        axisLabel: { fontSize: 11 }
+        axisLabel: { fontSize: 11, color: '#455a64' },
+        axisTick:  { show: false }
       },
       yAxis: {
         type: 'value',
-        name: 'm³/ano',
-        nameTextStyle: { fontSize: 11 },
-        axisLabel: { formatter: v => (_softScale ? v ** 3 : v).toLocaleString('pt-BR', { maximumFractionDigits: 0 }) }
+        axisLabel: { fontSize: 11, color: '#78909c', formatter: v => _fmtTick(_softScale ? v ** 3 : v) }
       },
       series: [{
         type: 'bar',
-        data: heights.map((value, i) => ({ value, itemStyle: { color: colors[i] } })),
+        barCategoryGap: '28%',
+        data: heights.map((value, i) => ({
+          value,
+          itemStyle: { color: `${colors[i]}33`, borderColor: colors[i], borderWidth: 1.5, borderRadius: 4 },
+          label: {
+            show: raw[i] !== 0,
+            // no meio da barra; se ela for baixa demais para o texto, logo acima
+            position: Math.abs(value) < tallest * 0.12 ? 'top' : 'inside',
+            color: colors[i]
+          }
+        })),
         label: {
-          show: true,
-          position: 'top',
-          formatter: p => raw[p.dataIndex].toLocaleString('pt-BR', { maximumFractionDigits: 0 }),
-          fontSize: 10
+          formatter: p => _fmtBarValue(raw[p.dataIndex]),
+          fontSize: 13,
+          fontWeight: 'bold',
+          textBorderColor: 'rgba(255,255,255,0.7)',
+          textBorderWidth: 3
         }
       }],
       grid: { left: '3%', right: '4%', bottom: '3%', top: '12%', containLabel: true }

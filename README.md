@@ -31,7 +31,6 @@ Alterações em `renderer/` recarregam a janela automaticamente. Depois de alter
 git pull                              # traz o que há de novo no GitHub
 git status                            # mostra os arquivos alterados
 git add .                             # seleciona todas as alterações
-git restore --staged services/json    # retira os logs da seleção
 git status                            # confira o que vai ser enviado
 git commit -m "fix: descreva a alteração"
 git push
@@ -40,7 +39,7 @@ git push
 Comece a mensagem com `feat:` (novidade), `fix:` (correção), `refactor:` (reorganização) ou `chore:` (manutenção).
 
 > **Nunca envie:**
-> - `services/json/`: respostas do backend gravadas durante o desenvolvimento, que podem conter dados pessoais. Parte desses arquivos ainda é versionada, por isso o `git restore` acima os retira.
+> - `services/json/`: respostas do backend gravadas durante o desenvolvimento, que podem conter dados pessoais. A pasta é mantida no repositório só com o `.gitkeep`.
 > - `.env`: contém o token do GitHub.
 
 O `git push` envia só o código. Para entregar o programa aos usuários, publique uma versão.

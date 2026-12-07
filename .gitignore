@@ -32,4 +32,5 @@ dist/
 to-do-list.md
 
 # Logs de depuração de serviços (contêm tokens JWT e dados de login)
-services/json/
+services/json/*
+!services/json/.gitkeep

@@ -28,6 +28,7 @@ const AdministrativeActsView = (() => {
     { dir: 8, nome: 'Parecer de Renovação de Outorga',                       tipo: 'renovacao'     },
     { dir: 9,  nome: 'Outorga de Indeferimento',                              tipo: 'indeferimento' },
     { dir: 10, nome: 'Outorga de Transferência',                              tipo: 'transferencia' },
+    { dir: 13, nome: 'Parecer de Transferência de Outorga',                   tipo: 'transferencia' },
     { dir: 11, nome: 'Outorga de Modificação',                                tipo: 'modificacao'   },
   ]
 
